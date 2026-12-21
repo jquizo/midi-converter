@@ -10,6 +10,7 @@ Approved: 21 December 2026
 |---|---|
 | `python convert.py "Song.pdf"` | Reads the score with Audiveris and saves `output\Song\Song.mxl` and `output\Song\Song.mid` |
 | `python convert.py "output\Song\Song.mxl"` | Skips recognition and rebuilds the `.mid` from a corrected MusicXML file |
+| `python convert.py "Song.pdf" --tempo 100` | Same as the first command, but sets the MIDI tempo to 100 crotchet beats per minute |
 
 ## Decisions
 
@@ -31,6 +32,7 @@ Approved: 21 December 2026
 
 ## Rules
 
+- Tempo: `--tempo N` always wins. Without it, the script uses the score's tempo mark if one was recognised. Otherwise it uses 120 and prints a warning suggesting `--tempo`.
 - Re-running on a PDF never overwrites an existing `.mxl` unless `--force` is given, so corrections are kept.
 - The Audiveris path defaults as above and can be overridden.
 - The script gives clear errors for: Audiveris not found, Audiveris produced no output, and Audiveris timing out.
@@ -40,11 +42,11 @@ Approved: 21 December 2026
 
 ## Early risks to check
 
-| Risk | Check |
-|---|---|
-| PDF input in Audiveris batch mode isn't confirmed by its docs | Test it first. Fallback: convert the pages to images. |
-| Python 3.14 is very new | Confirm music21 installs and runs |
-| Detail lost on the way to MIDI (dynamics, grace notes) | Compare the output with the test score |
+| Risk | Check | Result (21 Dec 2026) |
+|---|---|---|
+| PDF input in Audiveris batch mode isn't confirmed by its docs | Test it first. Fallback: convert the pages to images. | ✅ Works. `Audiveris.exe -batch -transcribe -export -output <dir> -- <pdf>` took 70 seconds and produced `.mxl`, `.omr` and a log. |
+| Python 3.14 is very new | Confirm music21 installs and runs | ✅ music21 10.5.2 round-trips MIDI correctly |
+| Detail lost on the way to MIDI (dynamics, grace notes) | Compare the output with the test score | Partly checked. 56 bars, key, time signature and 23 dynamics recognised. The tempo mark was missed (hence `--tempo`). 14 bars have rhythm irregularities, and bar 1 was misread as a pickup bar, so numbering starts at 0. |
 
 ## Out of scope (for now)
 

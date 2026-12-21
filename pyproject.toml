@@ -1,0 +1,9 @@
+[project]
+name = "sheet2midi"
+version = "0.1.0"
+description = "Convert printed sheet music PDFs to MIDI using Audiveris and music21"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
