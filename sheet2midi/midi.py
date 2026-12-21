@@ -26,6 +26,7 @@ class Summary:
     key: str
     time_signature: str
     tempo: TempoChoice
+    bars_to_check: list[int]  # 1-based bar positions whose beats don't add up
 
 
 def load_score(path: Path) -> stream.Score:
@@ -88,6 +89,18 @@ def _key_name(score: stream.Score) -> str:
     return f"{major.tonic.name} major or {minor.tonic.name} minor"
 
 
+def _bars_to_check(score: stream.Score) -> list[int]:
+    """Bar positions (counted from 1) where any staff is longer or shorter than
+    its time signature allows: the usual sign of an OMR rhythm mistake.
+    A genuine pickup (short first or last bar) also shows up here."""
+    flagged: set[int] = set()
+    for part in score.parts:
+        for position, measure in enumerate(part.getElementsByClass(stream.Measure), start=1):
+            if abs(measure.duration.quarterLength - measure.barDuration.quarterLength) > 0.01:
+                flagged.add(position)
+    return sorted(flagged)
+
+
 def summarise(score: stream.Score, tempo_choice: TempoChoice) -> Summary:
     """Collect the figures printed after a conversion, to help spot mistakes."""
     time_sig = score.recurse().getElementsByClass(meter.TimeSignature).first()
@@ -98,4 +111,5 @@ def summarise(score: stream.Score, tempo_choice: TempoChoice) -> Summary:
         key=_key_name(score),
         time_signature=time_sig.ratioString if time_sig else "not found",
         tempo=tempo_choice,
+        bars_to_check=_bars_to_check(score),
     )

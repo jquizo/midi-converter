@@ -5,5 +5,7 @@ description = "Convert printed sheet music PDFs to MIDI using Audiveris and musi
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "tests"]
 testpaths = ["tests"]
+addopts = "-m 'not slow'"
+markers = ["slow: runs real Audiveris (about a minute); run with: pytest -m slow"]

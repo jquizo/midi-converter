@@ -28,7 +28,7 @@ Approved: 21 December 2026
 | 1. Check input | Accept `.pdf`, `.mxl` or `.musicxml`. Give a clear error for a missing file or the wrong file type. | Python |
 | 2. Recognise | Run Audiveris in batch mode to produce MusicXML. Skipped for MusicXML input. | Audiveris |
 | 3. Convert | MusicXML to MIDI, keeping the tempo, the parts as tracks and dynamics where supported | music21 |
-| 4. Report | Print pages, parts, bars, notes, tempo and key | Python |
+| 4. Report | Print parts, bars, notes, key, time signature and tempo (with its source), plus "Bars to check": bars whose beats don't add up, the usual sign of a recognition mistake | Python |
 
 ## Rules
 

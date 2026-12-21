@@ -3,8 +3,9 @@
 from pathlib import Path
 
 import pytest
-from music21 import converter, key, meter, note, stream, tempo
+from music21 import converter, tempo
 
+from scores import make_musicxml
 from sheet2midi.midi import (
     DEFAULT_TEMPO,
     apply_tempo,
@@ -12,30 +13,6 @@ from sheet2midi.midi import (
     summarise,
     write_midi,
 )
-
-
-def _part(pitches: list[str], bpm: float | None = None) -> stream.Part:
-    part = stream.Part()
-    measure = stream.Measure(number=1)
-    measure.append(key.KeySignature(2))
-    measure.append(meter.TimeSignature("4/4"))
-    if bpm is not None:
-        measure.insert(0, tempo.MetronomeMark(number=bpm))
-    for p in pitches:
-        measure.append(note.Note(p, quarterLength=1))
-    part.append(measure)
-    return part
-
-
-def make_musicxml(tmp_path: Path, bpm: float | None = None, two_staves: bool = False) -> Path:
-    """Write a tiny one-bar D major score to MusicXML and return its path."""
-    score = stream.Score()
-    score.insert(0, _part(["D5", "F#5", "A5", "D6"], bpm))
-    if two_staves:
-        score.insert(0, _part(["D3", "A3", "D3", "A3"]))
-    path = tmp_path / "tiny.musicxml"
-    score.write("musicxml", fp=str(path))
-    return path
 
 
 def midi_tempos(path: Path) -> list[float]:
@@ -109,6 +86,19 @@ def test_summary_reports_score_details(tmp_path):
     assert s.key == "D major or B minor"
     assert s.time_signature == "4/4"
     assert s.tempo == choice
+    assert s.bars_to_check == []
+
+
+def test_summary_flags_bars_that_dont_add_up(tmp_path):
+    score = load_score(make_musicxml(tmp_path, two_staves=True, bars=4, overfull_bar=3))
+    s = summarise(score, apply_tempo(score, None))
+    assert s.measures == 4
+    assert s.bars_to_check == [3]
+
+
+def test_load_score_reads_compressed_mxl(tmp_path):
+    score = load_score(make_musicxml(tmp_path, name="tiny.mxl"))
+    assert len(score.parts) == 1
 
 
 def test_load_score_rejects_missing_file(tmp_path):
